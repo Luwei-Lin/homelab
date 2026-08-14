@@ -1,0 +1,26 @@
+name: multicast-feed
+
+topology:
+  nodes:
+    r1:
+      kind: arista_ceos
+      image: ceos:4.36.1F
+      startup-config: ceos_configs/r1.cfg
+    publisher:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip addr add 10.1.1.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route add default via 10.1.1.1
+    subscriber:
+      kind: linux
+      image: alpine:latest
+      exec:
+        - ip addr add 10.2.1.10/24 dev eth1
+        - ip link set eth1 up
+        - ip route add default via 10.2.1.1
+
+  links:
+    - endpoints: ["r1:eth1", "publisher:eth1"]   # 10.1.1.0/24
+    - endpoints: ["r1:eth2", "subscriber:eth1"]  # 10.2.1.0/24

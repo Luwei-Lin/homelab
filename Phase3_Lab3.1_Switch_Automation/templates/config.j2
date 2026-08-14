@@ -1,0 +1,30 @@
+!
+hostname {{ hostname }}
+!
+{% for iface in interfaces %}
+interface {{ iface.name }}
+   description {{ iface.description }}
+{% if not iface.name.startswith('Loopback') %}
+   no switchport
+{% endif %}
+   ip address {{ iface.ip_address }}
+!
+{% endfor %}
+router bgp {{ bgp.asn }}
+   router-id {{ bgp.router_id }}
+   maximum-paths 2 ecmp 2
+{% for n in bgp.neighbors %}
+   neighbor {{ n.ip }} remote-as {{ n.remote_as }}
+{% endfor %}
+{% for net in bgp.networks %}
+   network {{ net }}
+{% endfor %}
+!
+{% for acl in acls %}
+ip access-list {{ acl.name }}
+{% for rule in acl.rules %}
+   {{ rule }}
+{% endfor %}
+!
+{% endfor %}
+end
