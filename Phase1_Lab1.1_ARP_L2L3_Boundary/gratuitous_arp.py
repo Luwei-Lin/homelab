@@ -12,6 +12,7 @@ Run inside the namespace that should announce itself, e.g. after moving
 Capture on the other side while this runs to see it land unsolicited:
   ip netns exec arp-gw tcpdump -i veth-sg -w captures/gratuitous.pcap arp
 """
+
 import sys
 
 try:

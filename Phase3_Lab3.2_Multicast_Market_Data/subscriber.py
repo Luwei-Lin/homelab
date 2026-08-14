@@ -6,6 +6,7 @@ per tick, plus a running count of dropped sequence numbers.
 Usage:
   python3 subscriber.py --group 239.1.1.1 --port 5000
 """
+
 import argparse
 import socket
 import struct
@@ -29,6 +30,7 @@ def main():
     print(f"joined {args.group}:{args.port}, waiting for ticks (Ctrl+C to stop)")
 
     import time
+
     last_seq = None
     dropped = 0
     received = 0
@@ -44,7 +46,9 @@ def main():
             if last_seq is not None and seq != last_seq + 1:
                 gap = seq - last_seq - 1
                 dropped += gap
-                print(f"  ! gap detected: missed {gap} tick(s) between seq {last_seq} and {seq}")
+                print(
+                    f"  ! gap detected: missed {gap} tick(s) between seq {last_seq} and {seq}"
+                )
 
             last_seq = seq
             print(f"seq={seq:>6} latency={latency_ms:7.3f}ms from {addr[0]}")

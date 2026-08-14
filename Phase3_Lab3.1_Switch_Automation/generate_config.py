@@ -10,6 +10,7 @@ Render + push over eAPI (node must already have eAPI enabled — see README):
   python3 generate_config.py data/leaf1.yml --push --host 172.20.20.5 \
       --user admin --password admin
 """
+
 import argparse
 import pathlib
 import sys
@@ -29,7 +30,11 @@ HERE = pathlib.Path(__file__).parent
 
 def render(data_path):
     data = yaml.safe_load(pathlib.Path(data_path).read_text())
-    env = Environment(loader=FileSystemLoader(HERE / "templates"), trim_blocks=True, lstrip_blocks=True)
+    env = Environment(
+        loader=FileSystemLoader(HERE / "templates"),
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
     template = env.get_template("config.j2")
     rendered = template.render(**data)
     return data["hostname"], rendered
@@ -39,7 +44,9 @@ def push_eapi(host, user, password, config_lines):
     try:
         import requests
     except ImportError:
-        sys.exit("requests not found — pip3 install --user --break-system-packages requests")
+        sys.exit(
+            "requests not found — pip3 install --user --break-system-packages requests"
+        )
 
     url = f"https://{host}/command-api"
     payload = {
@@ -52,7 +59,9 @@ def push_eapi(host, user, password, config_lines):
         },
         "id": "generate_config.py",
     }
-    resp = requests.post(url, json=payload, auth=(user, password), verify=False, timeout=10)
+    resp = requests.post(
+        url, json=payload, auth=(user, password), verify=False, timeout=10
+    )
     resp.raise_for_status()
     result = resp.json()
     if "error" in result:
@@ -63,7 +72,9 @@ def push_eapi(host, user, password, config_lines):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data_file", help="e.g. data/leaf1.yml")
-    ap.add_argument("--push", action="store_true", help="push over eAPI instead of just rendering")
+    ap.add_argument(
+        "--push", action="store_true", help="push over eAPI instead of just rendering"
+    )
     ap.add_argument("--host", help="mgmt IP/hostname for eAPI push")
     ap.add_argument("--user", default="admin")
     ap.add_argument("--password", default="admin")
@@ -79,7 +90,11 @@ def main():
         if not args.host:
             sys.exit("--push requires --host")
         # skip blank lines and comment-only "!" lines — eAPI wants real config commands
-        lines = [l for l in rendered.splitlines() if l.strip() and l.strip() != "!"]
+        lines = [
+            line
+            for line in rendered.splitlines()
+            if line.strip() and line.strip() != "!"
+        ]
         push_eapi(args.host, args.user, args.password, lines)
 
 

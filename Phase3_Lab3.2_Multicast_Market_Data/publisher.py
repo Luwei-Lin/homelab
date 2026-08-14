@@ -6,9 +6,9 @@ multicast group, one "tick" per interval, like a stock exchange feed.
 Usage:
   python3 publisher.py --group 239.1.1.1 --port 5000 --rate 10
 """
+
 import argparse
 import socket
-import struct
 import time
 
 
@@ -17,7 +17,12 @@ def main():
     ap.add_argument("--group", default="239.1.1.1")
     ap.add_argument("--port", type=int, default=5000)
     ap.add_argument("--rate", type=float, default=10, help="ticks per second")
-    ap.add_argument("--ttl", type=int, default=8, help="multicast TTL — how many router hops it can cross")
+    ap.add_argument(
+        "--ttl",
+        type=int,
+        default=8,
+        help="multicast TTL — how many router hops it can cross",
+    )
     args = ap.parse_args()
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

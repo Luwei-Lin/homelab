@@ -14,6 +14,7 @@ Usage (each side runs inside its own namespace):
 Capture from the sending side's namespace while the client runs:
   ip netns exec tcp-ns1 tcpdump -i veth-ns1 -w captures/run.pcap
 """
+
 import socket
 import sys
 import time
@@ -39,7 +40,9 @@ def server():
             break
         received += len(data)
     elapsed = time.time() - start
-    print(f"received {received} bytes in {elapsed:.2f}s ({received / elapsed / 1e6:.2f} MB/s)")
+    print(
+        f"received {received} bytes in {elapsed:.2f}s ({received / elapsed / 1e6:.2f} MB/s)"
+    )
     conn.close()
 
 
