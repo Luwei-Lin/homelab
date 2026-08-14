@@ -15,7 +15,9 @@ Capture on the other side while this runs to see it land unsolicited:
 import sys
 
 try:
-    from scapy.all import Ether, ARP, sendp, get_if_hwaddr
+    from scapy.layers.l2 import Ether, ARP
+    from scapy.sendrecv import sendp
+    from scapy.arch import get_if_hwaddr
 except ImportError:
     sys.exit("scapy not found — pip3 install --user --break-system-packages scapy")
 

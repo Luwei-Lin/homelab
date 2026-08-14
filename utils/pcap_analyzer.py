@@ -11,7 +11,8 @@ import argparse
 import sys
 
 try:
-    from scapy.all import rdpcap, TCP, IP
+    from scapy.utils import rdpcap
+    from scapy.layers.inet import TCP, IP
 except ImportError:
     sys.exit("scapy not found — pip3 install --user --break-system-packages scapy")
 
@@ -22,7 +23,7 @@ FLAG_NAMES = {
 
 def flag_str(pkt):
     flags = pkt[TCP].sprintf("%TCP.flags%")
-    return "+".join(FLAG_NAMES.get(f, f) for f in flags) or "-"
+    return "+".join(str(FLAG_NAMES.get(f, f)) for f in flags) or "-"
 
 
 def main():
