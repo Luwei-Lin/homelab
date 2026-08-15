@@ -10,7 +10,7 @@ repos:
     rev: v1.1.411
     hooks:
       - id: pyright
-        additional_dependencies: ["scapy", "jinja2", "pyyaml", "requests"]
+        additional_dependencies: ["scapy", "jinja2", "pyyaml", "pyeapi"]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.9.0.6

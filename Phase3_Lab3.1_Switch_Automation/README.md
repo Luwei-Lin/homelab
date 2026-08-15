@@ -17,8 +17,10 @@ The data model (`data/*.yml`) is the only thing that changes per-device — the 
 ## Setup
 
 ```bash
-pip3 install --user --break-system-packages pyyaml jinja2 requests
+pip3 install --user --break-system-packages pyyaml jinja2 pyeapi
 ```
+
+Push uses [`pyeapi`](https://github.com/arista-eosplus/pyeapi) — Arista's own Python client for eAPI, not hand-rolled JSON-RPC. This is the same library real network-automation teams reach for; it's what Ansible's `arista.eos` collection and most in-house Arista tooling build on.
 
 To push over eAPI, the target cEOS node needs eAPI enabled first — it isn't on by default even in the lab configs used elsewhere in this repo, so add this to whatever node you're pushing to:
 ```
@@ -54,5 +56,6 @@ docker exec <container-name> Cli -c "show running-config section bgp"
 
 ## Notes
 
-- `--push` uses HTTP Basic auth over eAPI with `verify=False` (self-signed cert on the device) — fine for a lab, never do that against anything real without pinning the cert or using a proper CA
+- `pyeapi.client.connect()` talks HTTPS with basic auth by default and doesn't verify the device's self-signed cert — fine for a lab, never do that against anything real without pinning the cert or using a proper CA
+- `node.config(lines)` handles entering/exiting config mode itself — no manual `["enable", "configure", ...lines, "end"]` envelope needed, unlike raw JSON-RPC
 - The template intentionally has no error handling for malformed YAML — this is a lab tool, not production automation; the honest failure mode is "it throws a KeyError and tells you exactly which field is missing," which is more useful here than a swallowed exception

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
 Render an Arista EOS config from a YAML data model + Jinja2 template, and
-optionally push it to a real (or cEOS) node over eAPI.
+optionally push it to a real (or cEOS) node over eAPI via Arista's own
+pyeapi library — not hand-rolled JSON-RPC, since pyeapi is what real
+network-automation teams actually use against eAPI.
 
 Render only:
   python3 generate_config.py data/leaf1.yml
@@ -42,31 +44,20 @@ def render(data_path):
 
 def push_eapi(host, user, password, config_lines):
     try:
-        import requests
+        import pyeapi
     except ImportError:
         sys.exit(
-            "requests not found — pip3 install --user --break-system-packages requests"
+            "pyeapi not found — pip3 install --user --break-system-packages pyeapi"
         )
 
-    url = f"https://{host}/command-api"
-    payload = {
-        "jsonrpc": "2.0",
-        "method": "runCmds",
-        "params": {
-            "version": 1,
-            "cmds": ["enable", "configure"] + config_lines + ["end"],
-            "format": "json",
-        },
-        "id": "generate_config.py",
-    }
-    resp = requests.post(
-        url, json=payload, auth=(user, password), verify=False, timeout=10
+    connection = pyeapi.client.connect(
+        transport="https", host=host, username=user, password=password
     )
-    resp.raise_for_status()
-    result = resp.json()
-    if "error" in result:
-        sys.exit(f"eAPI error: {result['error']}")
-    print(f"pushed {len(config_lines)} config lines to {host} over eAPI")
+    node = pyeapi.client.Node(connection)
+    # node.config() prepends "configure" / appends "end" itself — unlike the old
+    # hand-rolled JSON-RPC version, we don't build that envelope by hand here.
+    node.config(config_lines)
+    print(f"pushed {len(config_lines)} config lines to {host} over eAPI (pyeapi)")
 
 
 def main():

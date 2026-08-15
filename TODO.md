@@ -19,7 +19,7 @@ Goal: capture the full ARP state machine (`INCOMPLETE` → `REACHABLE` → `STAL
 Goal: capture and annotate a real cwnd collapse/recovery cycle, matching the fast-recovery math (`ssthresh = cwnd/2`, `cwnd = ssthresh + 3×MSS`) — not just describe it.
 
 - [x] `setup_netns.sh` — two network namespaces + veth pair + `tc netem` for controllable loss
-- [x] `traffic_gen.py` — plain Python socket client/server (real kernel TCP stack, not scapy — scapy bypasses congestion control entirely)
+- [x] Traffic generation via `iperf3` (not a custom script — real kernel TCP stack, industry-standard tool; scapy was avoided entirely here since it bypasses congestion control)
 - [x] `topology.drawio.png`
 - [x] `README.md`, `analysis.md` template
 - [ ] Run a bulk transfer with 0% loss, capture baseline — confirm slow start doubling per RTT in the pcap
@@ -68,7 +68,8 @@ Goal: YAML data model → Jinja2 template → rendered EOS config → optional e
 - [x] `data/leaf1.yml`, `templates/config.j2`, `generate_config.py`
 - [x] Verified: `python3 generate_config.py data/leaf1.yml` renders correctly (fixed a Jinja2 `-%}` whitespace-trim bug that was eating indentation)
 - [x] `topology.md` — Mermaid pipeline diagram (data flow, not a network topology, so `.md` not `.png`)
-- [ ] Enable eAPI on a live cEOS node (`management api http-commands` / `no shutdown`) and test an actual `--push`
+- [x] Swapped hand-rolled eAPI JSON-RPC for Arista's own `pyeapi` library — matches how real automation teams actually talk to eAPI
+- [ ] Enable eAPI on a live cEOS node (`management api http-commands` / `no shutdown`) and test an actual `--push` (with `pyeapi`, untested against a live node yet)
 - [ ] Add a second `data/*.yml` (e.g. `spine.yml`) to prove the template generalizes, not just fits one device
 - [ ] `README.md` already written — no further docs work unless the eAPI push step surfaces something worth recording
 
