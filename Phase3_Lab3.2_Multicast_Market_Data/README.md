@@ -8,9 +8,7 @@
 
 ## Topology
 
-```
-publisher (10.1.1.10) --- r1 (PIM-SM, RP=10.255.255.1) --- subscriber (10.2.1.10)
-```
+![topology](topology.drawio.png)
 
 One cEOS router with PIM sparse-mode + a self-hosted RP (Loopback0), plus two Linux hosts as publisher/subscriber — same "real Linux hosts, not switch-sourced traffic" pattern as the BGP ECMP lab.
 

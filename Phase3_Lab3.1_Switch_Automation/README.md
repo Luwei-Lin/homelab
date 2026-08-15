@@ -4,6 +4,8 @@
 
 **Objective:** automate support tasks to reduce error rates and manual workload — generate and push standard Arista configs (interfaces, BGP, ACLs) to a blank cEOS node via eAPI, from a YAML data model, instead of hand-typing CLI.
 
+See [`topology.md`](topology.md) for the pipeline diagram — this lab's "topology" is a data flow, not a network, so it's a Mermaid flowchart rather than a node graph.
+
 ## How it fits together
 
 ```

@@ -20,11 +20,12 @@ Goal: capture and annotate a real cwnd collapse/recovery cycle, matching the fas
 
 - [x] `setup_netns.sh` — two network namespaces + veth pair + `tc netem` for controllable loss
 - [x] `traffic_gen.py` — plain Python socket client/server (real kernel TCP stack, not scapy — scapy bypasses congestion control entirely)
+- [x] `topology.drawio.png`
+- [x] `README.md`, `analysis.md` template
 - [ ] Run a bulk transfer with 0% loss, capture baseline — confirm slow start doubling per RTT in the pcap
 - [ ] Introduce loss via `tc netem loss X%`, re-run, capture
 - [ ] Identify the triple-dup-ACK event in the capture, note the packet numbers
 - [ ] Cross-check the window-size field before/after against the fast-recovery formula by hand
-- [ ] `topology.drawio.png` — draw the two-namespace setup
 - [ ] Also try `ss -nti` mid-transfer to read cwnd directly from the kernel instead of only inferring it from the pcap
 - [ ] Write `analysis.md`: baseline vs. lossy run, annotated packet numbers, the actual cwnd numbers observed vs. predicted
 - [ ] Move finished `.pcap` files into `captures/` with descriptive names (`baseline.pcap`, `loss-5pct.pcap`)
@@ -66,6 +67,7 @@ Goal: YAML data model → Jinja2 template → rendered EOS config → optional e
 
 - [x] `data/leaf1.yml`, `templates/config.j2`, `generate_config.py`
 - [x] Verified: `python3 generate_config.py data/leaf1.yml` renders correctly (fixed a Jinja2 `-%}` whitespace-trim bug that was eating indentation)
+- [x] `topology.md` — Mermaid pipeline diagram (data flow, not a network topology, so `.md` not `.png`)
 - [ ] Enable eAPI on a live cEOS node (`management api http-commands` / `no shutdown`) and test an actual `--push`
 - [ ] Add a second `data/*.yml` (e.g. `spine.yml`) to prove the template generalizes, not just fits one device
 - [ ] `README.md` already written — no further docs work unless the eAPI push step surfaces something worth recording
@@ -75,7 +77,7 @@ Goal: YAML data model → Jinja2 template → rendered EOS config → optional e
 Goal: PIM-SM + IGMP feed provisioning, simulated exchange publisher/subscriber in Python.
 
 - [x] `ceos_configs/r1.cfg` — PIM sparse-mode, self-hosted RP on Loopback0
-- [x] `deploy_ceos.yml`, `publisher.py`, `subscriber.py`, `README.md`
+- [x] `deploy_ceos.yml`, `publisher.py`, `subscriber.py`, `README.md`, `topology.drawio.png`
 - [ ] **Deploy and check `show ip pim neighbor` / `show ip mroute` before doing anything else** — cEOS-lab's multicast forwarding fidelity vs. real hardware is unverified; if it doesn't come up cleanly, that's a documented finding, not a bug to chase
 - [ ] If PIM works: run publisher + subscriber, confirm `(S,G)` mroute state and latency numbers
 - [ ] If PIM doesn't work: document what specifically fails (PIM neighbor formation? IGMP join? mroute installation?) and decide whether this lab needs a different platform (e.g. FRR, or real hardware notes only)
